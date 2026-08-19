@@ -1,0 +1,31 @@
+FONTES USADAS NESTE SITE
+========================
+
+As duas famílias abaixo estão hospedadas neste servidor, e não carregadas
+do Google Fonts. O motivo é proteção de dados: pedir a fonte ao
+fonts.googleapis.com entregaria o endereço IP de cada visitante ao Google
+sem que ele tivesse pedido nada. Hospedando aqui, o site não faz nenhuma
+requisição para fora do domínio.
+
+As duas são licenciadas sob a SIL Open Font License 1.1, que permite uso,
+modificação e redistribuição, inclusive comercial, desde que a licença
+acompanhe os arquivos. É o que estes textos fazem.
+
+
+ARCHIVO
+  Copyright 2020 The Archivo Project Authors
+  https://github.com/Omnibus-Type/Archivo
+  Licença completa: ofl-archivo.txt
+  Arquivos: archivo-var-latin.woff2, archivo-var-latin-ext.woff2
+  Variável, eixos wght 100..900 e wdth 62..125
+
+IBM PLEX MONO
+  Copyright 2017 IBM Corp. with Reserved Font Name "Plex"
+  https://github.com/IBM/plex
+  Licença completa: ofl-ibm-plex.txt
+  Arquivos: ibm-plex-mono-400-latin.woff2, ibm-plex-mono-400-latin-ext.woff2,
+            ibm-plex-mono-500-latin.woff2, ibm-plex-mono-500-latin-ext.woff2
+
+
+Só os subconjuntos latin e latin-ext foram baixados, que é o que o
+português precisa. Os 6 arquivos somam 244 KB.
