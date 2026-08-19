@@ -106,6 +106,34 @@ o CSS, no compositor.
 `prefers-reduced-motion: reduce` desliga tudo: sem revelação, sem paralaxe,
 sem zoom no hero, sem transição de componente.
 
+## Responsivo
+
+Testado em 320, 375, 768, 1024 e 1440: sem estouro horizontal, sem texto
+saindo da caixa e sem alvo de toque abaixo de 24 px em nenhuma delas.
+
+Os cortes principais:
+
+| Largura | O que muda |
+| --- | --- |
+| 940 px | Menu vira gaveta com hambúrguer |
+| 900 px | Processo cai para 2 colunas, depoimentos para 1 |
+| 820 px | Os dois vídeos passam a empilhar |
+| 700 px | O mosaico de obras vira carrossel |
+| 600 px | Segmentos caem para 1 coluna |
+
+### As obras no celular
+
+Empilhadas, as nove fotos viravam três telas de rolagem para atravessar uma
+seção só, e a pessoa desistia no meio. No celular o mosaico vira uma faixa
+horizontal com `scroll-snap` nativo: passa com o polegar e a seção ocupa uma
+tela. Quem rola é o navegador, então tem inércia e freio de verdade em vez de
+imitação em JavaScript; o script só lê a posição e pinta a barra de progresso
+e o contador. Cada cartão ocupa 82% da largura de propósito, para o próximo
+espiar na borda e denunciar que dá para arrastar.
+
+A legenda de cada foto, que no desktop aparece no hover, fica sempre visível
+no toque, onde hover não existe.
+
 ## Formulário
 
 O site é estático, então o formulário **monta a mensagem e abre o WhatsApp**
