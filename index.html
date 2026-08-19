@@ -484,7 +484,16 @@ section{scroll-margin-top:88px}
 }
 .hero .olho::before{background:var(--carvalho-alto);opacity:1;height:2px}
 .hero h1{max-width:16ch;margin-bottom:var(--e6)}
-.hero .guia{color:var(--papel-2);font-size:1.0625rem;max-width:52ch;margin-bottom:var(--e7)}
+/* Mesmo problema da sobrancelha: --papel-2 é a cor de texto secundário para
+   fundo escuro chapado, e sobre fotografia ela lava. Aqui vai quase branco,
+   com meio grau de peso a mais e o mesmo halo, que é o que segura a leitura
+   por cima das garrafas claras da adega sem escurecer a foto.              */
+.hero .guia{
+  color:#F6F3EC;
+  font-weight:420;
+  text-shadow:0 0 16px rgba(23,21,15,.88), 0 1px 3px rgba(23,21,15,.92);
+  font-size:1.0625rem;max-width:52ch;margin-bottom:var(--e7);
+}
 .hero-acoes{display:flex;flex-wrap:wrap;gap:var(--e4)}
 
 /* Faixa de dados no pé do hero - os 4 fatos que qualificam a empresa.      */
@@ -638,6 +647,20 @@ section{scroll-margin-top:88px}
 .loja-info span{font-family:var(--fonte-m);font-size:var(--t-mono);letter-spacing:.1em;
   color:var(--papel-2);text-transform:uppercase;white-space:nowrap}
 @media (max-width:820px){ .lojas{grid-template-columns:1fr;gap:var(--e8)} }
+.lojas-mais{margin-top:var(--e7)}
+.lojas-mais a{
+  display:inline-flex;align-items:center;gap:var(--e3);
+  padding:var(--e3) var(--e5);
+  border:var(--fio) solid var(--grafite-3);border-radius:var(--raio);
+  color:var(--papel-2);text-decoration:none;
+  font-family:var(--fonte-m);font-size:var(--t-mono);letter-spacing:.1em;
+  text-transform:uppercase;
+  transition:border-color var(--rap) var(--curva),color var(--rap) var(--curva),
+             background var(--rap) var(--curva);
+}
+.lojas-mais svg{width:17px;height:17px;flex:none}
+.lojas-mais a:hover{border-color:var(--carvalho);color:var(--carvalho-alto);
+  background:rgba(192,138,78,.1)}
 
 /* --- Obras: mosaico com alturas variadas ------------------------------- */
 .obras{
@@ -788,7 +811,9 @@ section{scroll-margin-top:88px}
 }
 .aceite span{font-size:var(--t-peq);line-height:1.5;color:var(--tinta-2);text-transform:none;
   font-family:var(--fonte-t);letter-spacing:0}
-.aceite a{color:var(--tinta);text-underline-offset:3px}
+/* padding sem inline-block: aumenta o alvo de toque sem tirar o link do
+   fluxo do parágrafo, que aqui quebra em duas linhas no celular. */
+.aceite a{padding-block:var(--e1);color:var(--tinta);text-underline-offset:3px}
 
 .ficha{display:flex;flex-direction:column}
 .ficha div{
@@ -820,6 +845,16 @@ section{scroll-margin-top:88px}
   justify-content:space-between;padding-bottom:var(--e7);
   border-bottom:var(--fio) solid var(--grafite-3)}
 .rodape img{height:38px;width:auto}
+.rodape-marca{display:flex;flex-direction:column;align-items:flex-start;gap:var(--e4)}
+.rodape-insta{
+  display:inline-flex;align-items:center;gap:var(--e2);
+  padding:var(--e2) 0;
+  font-family:var(--fonte-m);font-size:var(--t-mono);letter-spacing:.08em;
+  color:var(--papel-2);text-decoration:none;
+  transition:color var(--rap) var(--curva);
+}
+.rodape-insta svg{width:18px;height:18px;flex:none}
+.rodape-insta:hover{color:var(--carvalho-alto)}
 .rodape-links{display:flex;flex-wrap:wrap;gap:var(--e2) var(--e6)}
 .rodape-links a{display:inline-block;padding-block:var(--e2);
   font-size:var(--t-peq);text-decoration:none;
@@ -1180,6 +1215,19 @@ section{scroll-margin-top:88px}
         </figcaption>
       </figure>
     </div>
+
+    <!-- Saída natural da seção: estes dois tours vieram do Instagram deles,
+         que é onde as obras novas aparecem primeiro. -->
+    <p class="lojas-mais rev">
+      <a href="https://www.instagram.com/tecnoartbalcoes/" target="_blank" rel="noopener" data-origem="lojas-instagram">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <rect x="2.6" y="2.6" width="18.8" height="18.8" rx="5.2"/>
+          <circle cx="12" cy="12" r="4.1"/>
+          <circle cx="17.6" cy="6.4" r="1.2" fill="currentColor" stroke="none"/>
+        </svg>
+        Mais lojas no Instagram, em @tecnoartbalcoes
+      </a>
+    </p>
   </div>
 </section>
 
@@ -1373,6 +1421,10 @@ section{scroll-margin-top:88px}
           <dd><a href="https://wa.me/5511972606312" target="_blank" rel="noopener" data-origem="ficha">(11) 97260-6312</a></dd>
         </div>
         <div>
+          <dt>Instagram</dt>
+          <dd><a href="https://www.instagram.com/tecnoartbalcoes/" target="_blank" rel="noopener" data-origem="ficha-instagram">@tecnoartbalcoes</a></dd>
+        </div>
+        <div>
           <dt>Atendimento</dt>
           <dd>Segunda a sexta, 8h às 17h<br>Sábado e domingo fechado</dd>
         </div>
@@ -1402,7 +1454,18 @@ section{scroll-margin-top:88px}
 <footer class="rodape">
   <div class="env">
     <div class="rodape-topo">
-      <img src="assets/img/logo-claro.png" alt="Tecno Art" width="811" height="413">
+      <div class="rodape-marca">
+        <img src="assets/img/logo-claro.png" alt="Tecno Art" width="811" height="413">
+        <a class="rodape-insta" href="https://www.instagram.com/tecnoartbalcoes/"
+           target="_blank" rel="noopener" data-origem="rodape-instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <rect x="2.6" y="2.6" width="18.8" height="18.8" rx="5.2"/>
+            <circle cx="12" cy="12" r="4.1"/>
+            <circle cx="17.6" cy="6.4" r="1.2" fill="currentColor" stroke="none"/>
+          </svg>
+          @tecnoartbalcoes
+        </a>
+      </div>
       <nav class="rodape-links" aria-label="Rodapé">
         <a href="#segmentos">Segmentos</a>
         <a href="#processo">Processo</a>
