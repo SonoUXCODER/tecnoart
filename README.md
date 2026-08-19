@@ -4,10 +4,16 @@ Página única para a **Tecno Art Instalações Comerciais**, fábrica de
 expositores de madeira sob medida para lojas, em Santo André, SP.
 Substitui o site atual em WordPress/Elementor (`tecnoartbalcoes.com.br`).
 
+**No ar para aprovação:** <https://sonouxcoder.github.io/tecnoart/>
+
 **Status: proposta, ainda não aprovada.** A página está com
 `noindex, nofollow` de propósito, para não concorrer no Google com o site
 que está no ar. Remover as duas metas no `<head>` quando o cliente aprovar
 e o site for para o domínio definitivo.
+
+O endereço acima é público (qualquer um com o link abre), mas invisível para
+buscadores por causa do `noindex`. Serve para mandar ao cliente, não para
+ficar como site definitivo.
 
 ## Como rodar localmente
 
@@ -120,7 +126,7 @@ consentir.
 | O que era | O que virou | Por quê |
 | --- | --- | --- |
 | Fontes do `fonts.googleapis.com` | 6 arquivos WOFF2 no `assets/fontes/` (244 KB) | Carregar do Google entregava o IP de todo visitante sem que ele pedisse |
-| Mapa do Google carregando sozinho | Cartão inerte, o iframe só nasce no clique | O iframe grava cookie assim que aparece, e isso precisa de escolha antes, não de aviso depois |
+| Mapa do Google | Carrega junto com a página, por decisão do cliente | Ver a ressalva abaixo |
 | Formulário sem consentimento | Caixa desmarcada, obrigatória, com link para a política | Art. 7º, I e art. 8º |
 | Sem política | `privacidade.html`, 13 seções | Art. 9º |
 
@@ -130,6 +136,30 @@ compartilhamento (WhatsApp e Google Maps, os dois dependentes de ação do
 visitante), prazos de retenção, os nove direitos do art. 18, canais para
 exercê-los com prazo de 15 dias, segurança e notificação de incidente,
 menores, e a ANPD como instância de reclamação.
+
+### A ressalva do mapa
+
+A primeira versão deixava o mapa como um cartão inerte, e o iframe do Google
+só nascia se a pessoa clicasse. Isso zerava o tratamento: a página inteira não
+falava com servidor nenhum de fora.
+
+**Por decisão do cliente, o mapa voltou a carregar junto com a página.** Ou
+seja, o Google recebe o IP de todo visitante e grava cookie no navegador dele
+sem que ninguém tenha escolhido nada. Sob a LGPD isso é tratamento de dado
+pessoal por terceiro sem consentimento prévio, e é o único ponto do site em
+que a régua foi afrouxada.
+
+O que foi feito para reduzir o dano, já que o mapa fica:
+
+- `loading="lazy"`, então o pedido só sai quando o mapa se aproxima da tela,
+  e quem não rola até o fim da página não é exposto;
+- `referrerpolicy="no-referrer"`, então o Google não recebe de que página veio;
+- a política **declara o fato** nos itens 5 e 6, em vez de afirmar o contrário.
+
+Esse último ponto é o que importa de verdade. Uma política que diz "não
+carregamos nada de terceiros" enquanto a página carrega é pior do que não ter
+política nenhuma, porque vira declaração falsa. Se um dia quiserem voltar ao
+carregamento sob clique, o commit inicial tem a versão com botão pronta.
 
 **Não sou advogado.** O texto está fundamentado na Lei 13.709/2018 e cobre o
 que a lei pede, mas convém o cliente passar os olhos ou submeter ao jurídico
