@@ -373,7 +373,11 @@ section{scroll-margin-top:88px}
   backdrop-filter:blur(10px) saturate(1.2);
   border-bottom-color:var(--grafite-3);
 }
-.topo-marca{display:flex;align-items:center;text-decoration:none;flex:none}
+/* z-index acima da gaveta. O menu do celular é position:fixed e, dentro do
+   contexto de empilhamento do cabeçalho, pinta por cima de quem é static,
+   independente da ordem no HTML. Sem isto o menu aberto cobre a logo e o
+   próprio botão de fechar, e a pessoa fica presa dentro do menu. */
+.topo-marca{position:relative;z-index:2;display:flex;align-items:center;text-decoration:none;flex:none}
 .topo-marca img{height:34px;width:auto;transition:height var(--med) var(--curva)}
 .topo.preso .topo-marca img{height:28px}
 
@@ -398,6 +402,7 @@ section{scroll-margin-top:88px}
 /* Botão do menu no celular: dois traços que viram X.                       */
 .abre-menu{
   display:none;margin-left:auto;
+  position:relative;z-index:2;   /* ver comentário em .topo-marca */
   width:46px;height:46px;padding:0;
   background:transparent;border:var(--fio) solid rgba(239,235,225,.28);
   border-radius:var(--raio);cursor:pointer;
@@ -420,7 +425,7 @@ section{scroll-margin-top:88px}
 @media (max-width:940px){
   .abre-menu{display:flex}
   .menu{
-    position:fixed;inset:0 0 auto 0;
+    position:fixed;inset:0 0 auto 0;z-index:1;   /* abaixo da logo e do botão */
     flex-direction:column;align-items:stretch;gap:0;
     padding:calc(var(--e10) + var(--e2)) var(--margem) var(--e8);
     background:var(--grafite);
@@ -664,8 +669,58 @@ section{scroll-margin-top:88px}
   .obra-g{grid-column:span 6}
   .obra-m,.obra-p{grid-column:span 3}
 }
-@media (max-width:560px){
-  .obra-g,.obra-m,.obra-p{grid-column:span 6;aspect-ratio:4/3}
+/* Barra e contador nascem escondidos: só existem quando o mosaico vira
+   carrossel, lá embaixo na media query. Precisa vir antes dela, senão
+   anula o display de lá por ser regra posterior de mesma especificidade. */
+.obras-barra,.obras-dica{display:none}
+
+/* No celular o mosaico vira carrossel. Empilhadas, as nove fotos viravam
+   três telas de rolagem para passar por uma seção só, e a pessoa desistia no
+   meio. Deitadas, passam com o polegar e a seção ocupa uma tela.
+   Feito com scroll-snap nativo: quem rola é o navegador, não o JS, então tem
+   inércia e freio de verdade em vez de imitação. */
+@media (max-width:700px){
+  .obras{
+    display:flex;
+    grid-template-columns:none;
+    gap:var(--e4);
+    overflow-x:auto;
+    overscroll-behavior-x:contain;      /* não arrasta a página junto */
+    scroll-snap-type:x mandatory;
+    scroll-padding-inline:var(--margem);
+    /* sangra até a borda da tela para o próximo cartão espiar e denunciar
+       que dá para arrastar */
+    margin-inline:calc(-1 * var(--margem));
+    padding:0 var(--margem) var(--e5);
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+  }
+  .obras::-webkit-scrollbar{display:none}
+  .obra-g,.obra-m,.obra-p{
+    flex:0 0 82%;
+    grid-column:auto;
+    aspect-ratio:4/5;
+    scroll-snap-align:center;
+  }
+  /* Não existe hover no toque, então a legenda fica sempre visível. */
+  .obra figcaption{transform:none;opacity:1;padding-top:var(--e8)}
+
+  /* Barra de progresso: mostra quanto falta sem precisar de bolinha nenhuma. */
+  .obras-barra{
+    display:block;height:2px;background:var(--granito);border-radius:2px;
+    overflow:hidden;margin-top:var(--e2);
+  }
+  .obras-barra i{
+    display:block;height:100%;width:var(--parte,20%);
+    background:var(--nogueira);border-radius:2px;
+    transform:translateX(var(--desloca,0px));
+  }
+  .obras-dica{
+    display:flex;justify-content:space-between;gap:var(--e4);
+    margin-top:var(--e3);
+    font-family:var(--fonte-m);font-size:var(--t-mono);letter-spacing:.1em;
+    text-transform:uppercase;color:var(--tinta-2);
+  }
 }
 
 /* --- Depoimentos: sobre o campo de carvalho ---------------------------- */
@@ -1174,6 +1229,13 @@ section{scroll-margin-top:88px}
       </figure>
     </div>
 
+    <!-- Barra e contador só aparecem no celular, onde o mosaico vira carrossel. -->
+    <div class="obras-barra" aria-hidden="true"><i></i></div>
+    <p class="obras-dica">
+      <span>Arraste para o lado</span>
+      <span><b id="obra-atual">1</b> de 9</span>
+    </p>
+
     <div class="regua regua-viva rev" style="--i:0;margin-top:var(--e9)"><span>e mais 100 lojas desde 1997</span></div>
   </div>
 </section>
@@ -1646,7 +1708,44 @@ section{scroll-margin-top:88px}
     a.addEventListener("click", function(){ registra(a.dataset.origem); });
   });
 
-  /* ---- 10. ANO DO RODAPÉ -------------------------------------------------- */
+  /* ---- 10. CARROSSEL DAS OBRAS -------------------------------------------
+     Só faz sentido no celular, onde o CSS transforma o mosaico em faixa
+     rolável. Quem rola é o navegador; aqui a gente só lê a posição e pinta a
+     barra. Um rAF por evento, como no resto da página.                     */
+  var faixa = document.querySelector(".obras");
+  var barra = document.querySelector(".obras-barra i");
+  var contador = document.getElementById("obra-atual");
+
+  if (faixa && barra) {
+    var total = faixa.children.length;
+    var pedidoBarra = false;
+
+    function pintaBarra(){
+      pedidoBarra = false;
+      var rolavel = faixa.scrollWidth - faixa.clientWidth;
+      if (rolavel <= 0) return;                 // no desktop não há o que pintar
+      var parte = faixa.clientWidth / faixa.scrollWidth;
+      var andado = faixa.scrollLeft / rolavel;
+      // A régua da barra é a largura dela mesma, não a da faixa: a faixa sangra
+      // até a borda da tela, a barra fica dentro da margem do conteúdo.
+      var trilho = barra.parentElement.clientWidth;
+      barra.style.setProperty("--parte", (parte * 100).toFixed(2) + "%");
+      barra.style.setProperty("--desloca",
+        ((trilho * (1 - parte)) * andado).toFixed(1) + "px");
+      if (contador) {
+        contador.textContent = Math.min(total, Math.round(andado * (total - 1)) + 1);
+      }
+    }
+    faixa.addEventListener("scroll", function(){
+      if (pedidoBarra) return;
+      pedidoBarra = true;
+      requestAnimationFrame(pintaBarra);
+    }, { passive: true });
+    addEventListener("resize", pintaBarra, { passive: true });
+    pintaBarra();
+  }
+
+  /* ---- 11. ANO DO RODAPÉ -------------------------------------------------- */
   document.getElementById("ano").textContent = new Date().getFullYear();
 
 })();
